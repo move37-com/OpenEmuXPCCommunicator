@@ -727,7 +727,7 @@
 					"DEBUG=1",
 					"$(inherited)",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 10.13;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				ONLY_ACTIVE_ARCH = YES;
 				OTHER_SWIFT_FLAGS = "-DXcode";
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -748,7 +748,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DYLIB_INSTALL_NAME_BASE = "@rpath";
 				GCC_OPTIMIZATION_LEVEL = s;
-				MACOSX_DEPLOYMENT_TARGET = 10.13;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				OTHER_SWIFT_FLAGS = "-DXcode";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = macosx;
@@ -775,7 +775,6 @@
 					"$(SRCROOT)/OpenEmuXPCCommunicatorShared",
 				);
 				INFOPLIST_FILE = "Rewind-OpenEmuXPCCommunicator.xcodeproj/GoRewindProcessCommunicator_Info.plist";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../../../";
 				OTHER_CFLAGS = "$(inherited)";
 				OTHER_LDFLAGS = "$(inherited)";
 				OTHER_SWIFT_FLAGS = "$(inherited)";
@@ -808,7 +807,6 @@
 					"$(SRCROOT)/OpenEmuXPCCommunicatorShared",
 				);
 				INFOPLIST_FILE = "Rewind-OpenEmuXPCCommunicator.xcodeproj/GoRewindProcessCommunicator_Info.plist";
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../../../";
 				OTHER_CFLAGS = "$(inherited)";
 				OTHER_LDFLAGS = "$(inherited)";
 				OTHER_SWIFT_FLAGS = "$(inherited)";
