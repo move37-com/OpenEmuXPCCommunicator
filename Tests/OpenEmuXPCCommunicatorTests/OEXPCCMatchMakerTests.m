@@ -76,18 +76,29 @@
     [self waitForExpectations:@[ answered ] timeout:5];
 }
 
+// Both calls are made here, on one thread, so the match maker's serial queue gets the registration first.
 - (void)testEndpointRegisteredFirstReachesTheClient
+{
+    [self registerThenRetrieveWith:_matchMaker];
+}
+
+// The same over XPC. One connection delivers its messages in order; two would not.
+- (void)testEndpointRegisteredFirstReachesTheClientOverXPC
+{
+    [self registerThenRetrieveWith:[self agent]];
+}
+
+- (void)registerThenRetrieveWith:(id<OEXPCCMatchMaking>)agent
 {
     XCTestExpectation *registered = [self expectationWithDescription:@"registered"];
     XCTestExpectation *retrieved = [self expectationWithDescription:@"retrieved"];
     __block NSXPCListenerEndpoint *received = nil;
 
-    id<OEXPCCMatchMaking> peer = [self agent];
-    [peer registerListenerEndpoint:[_peerListener endpoint] forIdentifier:@"recorder" completionHandler:^(BOOL success) {
+    [agent registerListenerEndpoint:[_peerListener endpoint] forIdentifier:@"recorder" completionHandler:^(BOOL success) {
         XCTAssertTrue(success);
         [registered fulfill];
     }];
-    [[self agent] retrieveListenerEndpointForIdentifier:@"recorder" completionHandler:^(NSXPCListenerEndpoint *endpoint) {
+    [agent retrieveListenerEndpointForIdentifier:@"recorder" completionHandler:^(NSXPCListenerEndpoint *endpoint) {
         received = endpoint;
         [retrieved fulfill];
     }];

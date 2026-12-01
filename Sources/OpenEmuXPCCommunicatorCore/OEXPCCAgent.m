@@ -57,17 +57,21 @@
 + (nullable OEXPCCAgent *)defaultAgentWithServiceName:(nullable NSString *)name errorHandler:(void (^_Nullable)(NSError *error))errorHandler
 {
     static OEXPCCAgent *defaultAgent = nil;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        NSString *serviceName = name;
-        if(serviceName == nil) {
-            serviceName = [self OEXPCC_serviceNameFromArguments] ? : [self OEXPCC_serviceNameFromDefaultConfiguration];
-        }
-        if(serviceName == nil) return;
-        defaultAgent = [[OEXPCCAgent alloc] initWithServiceName:serviceName errorHandler:errorHandler];
-    });
 
-    return defaultAgent;
+    // Not dispatch_once: a lookup before there is a service name must not stop a later one that has it.
+    @synchronized([OEXPCCAgent class])
+    {
+        if(defaultAgent == nil)
+        {
+            NSString *serviceName = name;
+            if(serviceName == nil) {
+                serviceName = [self OEXPCC_serviceNameFromArguments] ? : [self OEXPCC_serviceNameFromDefaultConfiguration];
+            }
+            if(serviceName == nil) return nil;
+            defaultAgent = [[OEXPCCAgent alloc] initWithServiceName:serviceName errorHandler:errorHandler];
+        }
+        return defaultAgent;
+    }
 }
 
 + (nullable NSString *)defaultProcessIdentifier

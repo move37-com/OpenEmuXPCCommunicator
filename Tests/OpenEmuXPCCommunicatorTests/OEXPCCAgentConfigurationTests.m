@@ -34,4 +34,17 @@
     XCTAssertFalse([OEXPCCAgent canParseProcessArgumentsForDefaultAgent]);
 }
 
+// The default agent is one per process, so this is the only test that makes it. Nothing is sent to it.
+- (void)testALookupWithoutAServiceNameDoesNotStopALaterOne
+{
+    XCTAssertNil([OEXPCCAgent defaultAgentWithServiceName:nil errorHandler:nil]);
+
+    OEXPCCAgent *agent = [OEXPCCAgent defaultAgentWithServiceName:@"ai.m37.GoRewind.OEXPCCAgent.unit-test" errorHandler:nil];
+    XCTAssertEqualObjects([agent serviceName], @"ai.m37.GoRewind.OEXPCCAgent.unit-test");
+
+    // Once made it stays, whatever name is asked for.
+    XCTAssertEqual([OEXPCCAgent defaultAgentWithServiceName:nil errorHandler:nil], agent);
+    XCTAssertEqual([OEXPCCAgent defaultAgentWithServiceName:@"ai.m37.GoRewind.OEXPCCAgent.other" errorHandler:nil], agent);
+}
+
 @end
