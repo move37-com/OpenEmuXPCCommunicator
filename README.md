@@ -6,28 +6,24 @@ GoRewindProcessCommunicator makes it easier to use the underlying OpenEmuXPCComm
 Installation
 -----------------
 
-Using [Carthage](https://github.com/carthage/carthage/): 
-1. Add to the Cartfile: `github "move37-com/OpenEmuXPCCommunicator" "feature/carthage"`
-2. Run `carthage update --platform osx`
-3. Drag the built `GoRewindProcessCommunicator.framework` binary from `Carthage/Build/Mac` into the Xcode project's `Embedded Binaries` section (works for application bundles only. For CLI see below.)
-4. Add framework path (usually `../Carthage/Build/Mac` or `$(PROJECT_DIR)/Carthage/Build/Mac`) to the `Framework Search Paths` build setting
+A Swift package for macOS 14 or later, with two products:
 
-For CLI applications:
-1. Add `GoRewindProcessCommunicator.framework` binary to `Linked Frameworks and Libraries` section
-2. Add `New Copy Files` build phase and add the framework to `Products Directory`
-3. Make sure runpath is pointing to the Products Directory as well (`@executable_path`)
+- `GoRewindProcessCommunicator`: a dynamic library, so an app and its frameworks share one copy and its connection state. Link it wherever it is imported, and embed it in the app (`Embed & Sign`).
+- `OpenEmuXPCCommunicatorAgent`: the agent program. Copy it into the app with a `Copy Files` phase (Destination `Wrapper`, Subpath `Contents/Helpers`, `Code Sign On Copy`). Distribution builds must sign it like the app's other helpers.
 
-Additionally, you'll want to copy debug symbols for debugging and crash reporting: add `New Copy Files` build phase and add the `GoRewindProcessCommunicator.dSYM` file to `Products Directory`.
-
-For github builds, make sure the `M37GitBranch` key is present in the `Info.plist` file. This is how we currently select the environment [tbd].
+Run the tests with `swift test`.
 
 Usage
 -----------------
 
-Setup and start the agent:
+Set up the connection in the app, which starts the agent. The folder receives the agent's launchd property list:
 ```
-OEXPCCAgentConfiguration.defaultConfiguration(withName: GoRewindProcessConstants.serviceName)
-OEXPCCAgent.defaultAgent(withServiceName: GoRewindProcessConstants.fullServiceName)
+GoRewindProcessCommunicator.setupConnection(with: .customServiceNamePrefix("my-app"), launchAgentFrom: folder)
+```
+
+In the process the app launches, use the same prefix and no folder:
+```
+GoRewindProcessCommunicator.setupConnection(with: .customServiceNamePrefix("my-app"))
 ```
 
 ### Peer
@@ -42,7 +38,7 @@ peer = GoRewindPeer<RemoteProtocol>(handler: handler,
 peer.onHandshake = { service in
     print("handshake")
 }
-peer.listen()
+peer.connect()
 ```
 
 Both `RemoteProtocol` and `LocalProtocol` inherit from `GoRewindProcessProtocol`. `handler` object must adopt the `LocalProtocol`.
@@ -181,9 +177,9 @@ Important
 
 ### Tear Down
 
-When your papplication is closing, you should send the message -tearDownAgent to your OEXPCCAgentConfiguration, or else the Application Support folder of the framework will keep growing every time you run the application.
+When your application is closing, call `GoRewindProcessCommunicator.terminate()`. It unloads the agent and removes its property list. The next start also unloads an agent left by an earlier run.
 
-OEXPCCAgentConfiguration works by copying the agent binary to an Application Support folder and then registering a generated property list with launchctl, since the serviceName of the agent is unique, every time a new configuration is allocate, a new agent is copied to the Application Support folder.
+The agent runs from the application bundle. Only its property list is written, to the folder given to `setupConnection`.
 
 ### App Store
 

@@ -15,3 +15,8 @@ dsa_priv.pem
 # Xcode 4
 
 xcuserdata/
+
+# Swift package
+.build/
+.swiftpm/
+Package.resolved
